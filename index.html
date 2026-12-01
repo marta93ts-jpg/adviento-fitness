@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#8f3f36">
+<title>Adviento Fitness · 24 retos</title>
+<style>
+:root{--red:#98483e;--cream:#fff8ef;--green:#315b4b;--ink:#302c29;--gold:#d8b36a}
+*{box-sizing:border-box} body{margin:0;background:linear-gradient(160deg,#f8eee3,#e7eee6);font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink);min-height:100vh}
+main{max-width:620px;margin:auto;padding:24px 16px 40px}
+header{text-align:center;padding:18px 8px 20px}
+.kicker{letter-spacing:.18em;text-transform:uppercase;font-size:.72rem;color:var(--green);font-weight:800}
+h1{font-family:Georgia,serif;font-size:clamp(2rem,8vw,3.2rem);line-height:1.02;color:var(--red);margin:10px 0}
+.sub{color:#655e57;margin:8px auto;max-width:380px}
+.progress{height:8px;background:#e2d7ca;border-radius:20px;overflow:hidden;margin:18px 0 5px}
+#bar{height:100%;width:0;background:var(--green);transition:width .25s}
+#count{font-size:.8rem;color:#655e57}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.door{border:0;border-radius:16px;aspect-ratio:1;background:var(--red);color:white;box-shadow:0 4px 0 #71332d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;transition:transform .12s}
+.door:active{transform:translateY(3px);box-shadow:0 1px 0 #71332d}
+.door .num{font-family:Georgia,serif;font-size:2rem;font-weight:bold}
+.door .symbol{font-size:1.05rem}
+.door.done{background:var(--green);box-shadow:0 4px 0 #234335}
+.door.locked{background:#aaa39b;box-shadow:0 4px 0 #817a72;cursor:not-allowed}
+.door:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.panel{display:none;margin-top:18px;background:var(--cream);border:1px solid #e7d8c8;border-radius:20px;padding:20px;box-shadow:0 8px 24px #46301a12}
+.panel.show{display:block}
+.tag{display:inline-block;background:#e5eee7;color:var(--green);font-weight:800;font-size:.72rem;padding:6px 10px;border-radius:30px}
+.panel h2{font: bold 1.8rem Georgia,serif;color:var(--red);margin:12px 0 8px}
+.dose{font-size:1.25rem;font-weight:800;margin:10px 0}
+.hint{color:#635b54;font-size:.92rem;line-height:1.5}
+.actions{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+button.action{border:0;border-radius:12px;padding:12px 15px;font-weight:800;cursor:pointer}
+.primary{background:var(--green);color:white}.secondary{background:#eee3d7;color:var(--ink)}
+footer{text-align:center;font-size:.78rem;color:#70685f;margin:20px 4px 0;line-height:1.5}
+@media(max-width:360px){.grid{gap:7px}.door .num{font-size:1.65rem}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="kicker">🎄 Diciembre · muévete a tu ritmo</div>
+<h1>Adviento<br>Fitness</h1>
+<p class="sub">24 días, 24 retos sorpresa. Abre una casilla al día y descubre tu movimiento.</p>
+<div class="progress"><div id="bar"></div></div>
+<div id="count">0 de 24 retos completados</div>
+</header>
+<section class="grid" id="grid" aria-label="Calendario de Adviento"></section>
+<section class="panel" id="panel" aria-live="polite">
+<span class="tag" id="kind"></span>
+<h2 id="name"></h2>
+<div class="dose" id="dose"></div>
+<p class="hint" id="tip"></p>
+<div class="actions">
+<button class="action primary" id="doneBtn">¡Reto completado!</button>
+<button class="action secondary" id="closeBtn">Cerrar</button>
+</div>
+</section>
+<footer>Adapta el esfuerzo a tu condición física. Descansa si lo necesitas y detente si aparece dolor, mareo o malestar. Los retos se pueden hacer en casa o en el gimnasio, sin material obligatorio.</footer>
+</main>
+<script>
+const challenges = [
+ {name:"Sentadillas",kind:"Piernas",dose:"3 series de 12 repeticiones",tip:"Pies al ancho de caderas, lleva la cadera atrás y baja hasta donde mantengas una postura cómoda. Opción fácil: siéntate y levántate de una silla."},
+ {name:"Plancha",kind:"Core",dose:"3 × 20 segundos",tip:"Apoya antebrazos y rodillas o pies. Mantén el cuerpo alineado y respira con normalidad. Descansa entre intentos."},
+ {name:"Puente de glúteos",kind:"Glúteos",dose:"3 series de 15 repeticiones",tip:"Tumbado boca arriba, rodillas flexionadas. Eleva la pelvis apretando glúteos, sin arquear la zona lumbar."},
+ {name:"Flexiones",kind:"Tren superior",dose:"3 series de 8 repeticiones",tip:"Puedes hacerlas apoyando las manos en una pared, una mesa estable o en el suelo con rodillas apoyadas."},
+ {name:"Marcha rápida en el sitio",kind:"Cardio",dose:"3 minutos",tip:"Eleva las rodillas de forma cómoda y mueve los brazos. Mantén un ritmo que te permita hablar."},
+ {name:"Bird dog",kind:"Core y estabilidad",dose:"3 series de 10 por lado",tip:"A cuatro apoyos, extiende brazo y pierna contrarios sin girar la pelvis. Hazlo despacio y con control."},
+ {name:"Zancadas hacia atrás",kind:"Piernas",dose:"2 series de 8 por pierna",tip:"Da un paso atrás y flexiona ambas rodillas solo hasta donde te resulte cómodo. Puedes sujetarte a una silla estable."},
+ {name:"Jumping jacks",kind:"Cardio",dose:"3 × 30 segundos",tip:"Abre y cierra piernas y brazos. Versión sin saltos: alterna pasos laterales abriendo los brazos."},
+ {name:"Dead bug",kind:"Core",dose:"3 series de 10 por lado",tip:"Boca arriba, brazos hacia el techo y rodillas elevadas. Baja brazo y pierna contrarios manteniendo la zona lumbar estable."},
+ {name:"Elevaciones de talones",kind:"Piernas",dose:"3 series de 15 repeticiones",tip:"De pie, sube los talones y baja lentamente. Apóyate en una pared o silla si necesitas equilibrio."},
+ {name:"Superman",kind:"Espalda",dose:"3 series de 10 repeticiones",tip:"Boca abajo, eleva suavemente brazo y pierna contrarios, o ambos brazos si te resulta cómodo. No fuerces el cuello."},
+ {name:"Sentadilla isométrica en pared",kind:"Piernas",dose:"3 × 20 segundos",tip:"Apoya la espalda en la pared y deslízate un poco hacia abajo. No es necesario llegar a 90 grados."},
+ {name:"Escaladores lentos",kind:"Cardio y core",dose:"3 × 20 segundos",tip:"En posición de plancha alta, acerca una rodilla al pecho cada vez. Hazlo despacio; alternativa: manos apoyadas en una mesa."},
+ {name:"Fondos de tríceps adaptados",kind:"Tren superior",dose:"2 series de 8 repeticiones",tip:"Opción más amable: empuja una pared con los codos cerca del cuerpo. Evita bajar desde una silla si molesta el hombro."},
+ {name:"Abducción de cadera de pie",kind:"Glúteos",dose:"3 series de 12 por lado",tip:"De pie y con apoyo, separa una pierna lateralmente sin inclinar el tronco. Movimiento pequeño y controlado."},
+ {name:"Plancha lateral",kind:"Core",dose:"2 × 15 segundos por lado",tip:"Apoya antebrazo y rodillas para una versión adaptada. Mantén la cadera elevada y el cuello relajado."},
+ {name:"Boxeo al aire",kind:"Cardio",dose:"3 minutos",tip:"Lanza golpes al aire alternando brazos, con rodillas suaves y abdomen activo. Sin bloquear los codos."},
+ {name:"Bisagra de cadera",kind:"Cadena posterior",dose:"3 series de 12 repeticiones",tip:"Lleva la cadera atrás con espalda neutra y rodillas ligeramente flexionadas. Puedes practicar sin peso."},
+ {name:"Crunch corto",kind:"Core",dose:"2 series de 12 repeticiones",tip:"Boca arriba, rodillas flexionadas. Eleva ligeramente cabeza y hombros sin tirar del cuello. Alternativa: dead bug."},
+ {name:"Paso lateral con sentadilla",kind:"Piernas",dose:"2 series de 10 por lado",tip:"Da un paso lateral y realiza una sentadilla poco profunda. Mantén las rodillas alineadas con los pies."},
+ {name:"Bird-dog hold",kind:"Equilibrio",dose:"3 × 15 segundos por lado",tip:"Desde cuatro apoyos, extiende brazo y pierna contrarios y mantén la posición sin perder estabilidad."},
+ {name:"Rodillas arriba sin salto",kind:"Cardio",dose:"3 × 30 segundos",tip:"Camina en el sitio elevando rodillas y acompañando con brazos. Aumenta el ritmo solo si te encuentras bien."},
+ {name:"Flexión de pared",kind:"Tren superior",dose:"3 series de 12 repeticiones",tip:"Manos en la pared a la altura del pecho. Flexiona codos acercando el cuerpo y empuja para volver."},
+ {name:"Equilibrio a una pierna",kind:"Equilibrio",dose:"3 × 20 segundos por pierna",tip:"Mantente sobre una pierna cerca de una pared o silla. Para hacerlo más fácil, deja la punta del otro pie apoyada."}
+];
+// Posiciones barajadas, manteniendo las fechas del 1 al 24.
+const positions = [8,2,19,5,14,23,1,11,4,17,9,21,6,15,3,12,24,7,18,10,22,13,16,20];
+const grid = document.getElementById('grid');
+const panel = document.getElementById('panel');
+let active = null;
+let completed = JSON.parse(localStorage.getItem('advientoFitnessDone') || '[]');
+function todayDay(){ const d=new Date(); return d.getMonth()===11 ? d.getDate() : 0; }
+function updateProgress(){
+ document.getElementById('count').textContent = `${completed.length} de 24 retos completados`;
+ document.getElementById('bar').style.width = `${completed.length/24*100}%`;
+}
+function render(){
+ grid.innerHTML='';
+ positions.forEach((day,idx)=>{
+  const b=document.createElement('button'); b.className='door'+(completed.includes(day)?' done':'');
+  b.innerHTML=`<span class="symbol">${completed.includes(day)?'✓':'✦'}</span><span class="num">${day}</span><span style="font-size:.65rem">${completed.includes(day)?'Hecho':'Abrir'}</span>`;
+  b.setAttribute('aria-label',`Día ${day}`);
+  b.addEventListener('click',()=>{
+   if(todayDay() && day>todayDay()){ alert('¡Todavía no! Esta casilla se desbloquea el día '+day+' de diciembre.'); return; }
+   openDay(day);
+  });
+  grid.appendChild(b);
+ });
+ updateProgress();
+}
+function openDay(day){
+ active=day; const c=challenges[day-1];
+ document.getElementById('kind').textContent=c.kind;
+ document.getElementById('name').textContent=c.name;
+ document.getElementById('dose').textContent=c.dose;
+ document.getElementById('tip').textContent=c.tip;
+ document.getElementById('doneBtn').textContent=completed.includes(day)?'Quitar completado':'¡Reto completado!';
+ panel.classList.add('show'); panel.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+document.getElementById('doneBtn').addEventListener('click',()=>{
+ if(completed.includes(active)) completed=completed.filter(x=>x!==active); else completed.push(active);
+ localStorage.setItem('advientoFitnessDone',JSON.stringify(completed)); render(); openDay(active);
+});
+document.getElementById('closeBtn').addEventListener('click',()=>panel.classList.remove('show'));
+render();
+</script>
+</body></html>
